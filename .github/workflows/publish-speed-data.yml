@@ -1,0 +1,27 @@
+name: Publish speed data
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-speed-data.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mississippi-speed-data
+          run-id: 49410150578
+          github-token: ${{ github.token }}
+          path: speed-data
+      - run: |
+          test -s speed-data/source.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add speed-data
+          git diff --cached --quiet || git commit -m "Publish Mississippi OSM speed limit tiles"
+          git push
