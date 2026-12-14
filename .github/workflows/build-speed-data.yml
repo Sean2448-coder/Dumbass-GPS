@@ -1,0 +1,25 @@
+name: Build Mississippi speed data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-speed-data.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium
+      - run: curl --fail --location --retry 2 --output mississippi.osm.pbf https://download.geofabrik.de/north-america/us/mississippi-latest.osm.pbf
+      - run: python tools/build_speed_limits.py mississippi.osm.pbf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mississippi-speed-data
+          path: speed-data/
+          retention-days: 7
