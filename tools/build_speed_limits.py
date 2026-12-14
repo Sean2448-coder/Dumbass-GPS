@@ -14,7 +14,8 @@ class Roads(osmium.SimpleHandler):
         if not m or any(w.tags.get(k) for k in ('maxspeed:conditional','maxspeed:forward','maxspeed:backward','maxspeed:variable')): return
         speed=int(m[1])
         if not 5<=speed<=85: return
-        for a,b in zip(w.nodes,w.nodes[1:]):
+        for i in range(1,len(w.nodes)):
+            a,b=w.nodes[i-1],w.nodes[i]
             if not a.location.valid() or not b.location.valid(): continue
             x,y,u,v=a.lon,a.lat,b.lon,b.lat
             row=[round(x,6),round(y,6),round(u,6),round(v,6),speed]
